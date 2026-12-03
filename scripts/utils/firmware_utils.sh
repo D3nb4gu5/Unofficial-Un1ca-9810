@@ -101,8 +101,8 @@ GET_LATEST_FIRMWARE()
 {
     _CHECK_NON_EMPTY_PARAM "MODEL" "$1" || return 1
     _CHECK_NON_EMPTY_PARAM "CSC" "$2" || return 1
-        if [ "$1" == "SM-S931B" ]; then
-        echo "S931BXXSEDZK5/S931BOXMEDZK5/S931BXXSEDZK5"
+        if [ "$1" == "SM-S918B" ]; then
+        echo "S918BXXUAGZIF/S918BOXMAGZIF/S918BXXUAGZIF"
         return 0
     elif [ "$1" == "SM-N770F" ]; then
         echo "N770FXXS9HWI1/N770FOXM9HWI1/N770FXXS9HWI1"
