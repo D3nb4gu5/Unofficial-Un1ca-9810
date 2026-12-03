@@ -69,6 +69,8 @@ jobs:
 
       - name: Download stock firmwares
         run: |
+         ./out/tools/venv/bin/pip install --upgrade git+https://github.com || true
+
           source ./buildenv.sh ${{ matrix.target }}
           ./scripts/download_fw.sh
 
