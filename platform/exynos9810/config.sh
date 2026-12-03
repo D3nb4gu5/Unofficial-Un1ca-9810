@@ -27,7 +27,7 @@ TARGET_ODM_PARTITION_SIZE=734003200
 TARGET_USE_DYNAMIC_PARTITIONS=false
 
 # OS
-TARGET_OS_SINGLE_SYSTEM_IMAGE="essi"
+TARGET_OS_SINGLE_SYSTEM_IMAGE="qssi"
 # Production builds stay EROFS. Test builds may opt into ext4 with
 # EXYNOS9810_TARGET_OS_FILE_SYSTEM_TYPE=ext4 so live recovery/debug patches
 # can be applied without changing the production default.
