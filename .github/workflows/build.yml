@@ -69,7 +69,7 @@ jobs:
 
       - name: Download stock firmwares
         run: |
-         ./out/tools/venv/bin/pip install --upgrade git+https://github.com || true
+         ./out/tools/venv/bin/pip install --upgrade git+https://github.com/martinetd/samloader.git || true
 
           source ./buildenv.sh ${{ matrix.target }}
           ./scripts/download_fw.sh
