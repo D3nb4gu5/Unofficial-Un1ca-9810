@@ -69,7 +69,10 @@ jobs:
 
       - name: Download stock firmwares
         run: |
-         ./out/tools/venv/bin/pip install --upgrade git+https://github.com/martinetd/samloader.git || true
+          curl -sL https://github.com/zacharee/Bifrost/releases/latest/download/bifrost-linux-x64 -o ./out/tools/venv/bin/bifrost && chmod +x ./out/tools/venv/bin/bifrost
+
+
+
 
           source ./buildenv.sh ${{ matrix.target }}
           ./scripts/download_fw.sh
