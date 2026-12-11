@@ -32,4 +32,4 @@ jobs:
 
       - name: Inspect ZIP contents
         run: |
-          7z l nova_raw/*.zip
+          7z l nova_raw/*/*.zip
