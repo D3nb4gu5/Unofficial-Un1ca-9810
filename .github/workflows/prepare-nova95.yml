@@ -1,0 +1,35 @@
+name: Prepare NOVA UI 9.5 Source
+
+on:
+  workflow_dispatch:
+
+jobs:
+  inspect-and-extract:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Check available disk space
+        run: df -h
+
+      - name: Free up runner disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc
+          df -h
+
+      - name: Install tools & Gofile downloader
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y python3-pip p7zip-full brotli android-sdk-libsparse-utils erofs-utils
+          pip install --break-system-packages requests
+          git clone --depth 1 https://github.com/ltsdw/gofile-downloader.git /tmp/gf
+
+      - name: Download NOVA UI 9.5 from Gofile
+        env:
+          GF_DOWNLOAD_DIR: "./nova_raw"
+        run: |
+          mkdir -p nova_raw
+          python3 /tmp/gf/gofile-downloader.py https://gofile.io/d/k8hMtiBv
+          ls -lh nova_raw/
+
+      - name: Inspect ZIP contents
+        run: |
+          7z l nova_raw/*.zip
