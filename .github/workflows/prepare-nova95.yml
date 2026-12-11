@@ -72,7 +72,10 @@ jobs:
           echo "$TOOLS_DIR/bin" >> "$GITHUB_PATH"
 
       - name: Build dependencies
-        run: ./scripts/build_dependencies.sh
+        run: |
+           ./scripts/build_dependencies.sh
+           find . -name "unpack_bootimg*" -type f -exec sed -i "s/\.decode()/\.decode('utf-8', errors='ignore')/g" {} +
+
 
       - name: Download & Unpack NOVA UI 9.5 Partitions
         env:
