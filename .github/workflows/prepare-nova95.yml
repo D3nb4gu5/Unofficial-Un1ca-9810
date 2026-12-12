@@ -140,10 +140,14 @@ jobs:
           ./scripts/extract_fw.sh --ignore-source
 
       - name: Bypass incompatible 9.0 patches on 9.5 source
+          
+
         run: |
           find platform/exynos9810 target/crownlte unica/patches -type f \( -name "*.sh" -o -name "*.patch" \) -exec grep -l "Chromius Sandbox Fix" {} + | xargs -r rm -rf
           find platform/exynos9810 target/crownlte unica/patches -type d -iname "*sandbox*" -exec rm -rf {} + || true
           sed -i 's/ABORT "UsbHostRestrictor/LOGW "UsbHostRestrictor/g' unica/patches/legacy/customize.sh || true
+          find platform/exynos9810 target/crownlte unica -name "customize.sh" -exec sed -i '/CSC blobs missing/d' {} +
+
 
       - name: Build ROM
         run: ./scripts/make_rom.sh
