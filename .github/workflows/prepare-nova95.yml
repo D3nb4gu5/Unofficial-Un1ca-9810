@@ -36,10 +36,10 @@ jobs:
           DEBIAN_FRONTEND=noninteractive sudo apt install -yq \
             attr brotli ccache clang erofs-utils ffmpeg libbrotli-dev libbz2-dev \
             libgtest-dev libprotobuf-dev libunwind-dev libpcre2-dev \
-            libzstd-dev lld p7zip-full \
+            libzstd-dev linux-modules-extra-$(uname -r) lld p7zip-full \
             protobuf-compiler python3-pip webp
           pip install --break-system-packages requests
-          sudo modprobe erofs f2fs || true
+          sudo modprobe erofs f2fs
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@https://github.com"
           if [ -n "${{ secrets.PLATFORM_KEY_PK8 }}" ]; then
@@ -72,50 +72,56 @@ jobs:
           echo "$TOOLS_DIR/bin" >> "$GITHUB_PATH"
 
       - name: Build dependencies
-        run: |
-           ./scripts/build_dependencies.sh
-           find . -name "unpack_bootimg*" -type f -exec sed -i "s/\.decode()/\.decode('utf-8', errors='ignore')/g" {} +
+        run: ./scripts/build_dependencies.sh
 
+      - name: Restore cached unpacked firmwares
+        id: cache-fw
+        uses: actions/cache@v4
+        with:
+          path: out/fw
+          key: fw-nova95-crownlte-v1
 
-      - name: Download & Unpack NOVA UI 9.5 Partitions
+      - name: Prepare NOVA UI 9.5 & Target Firmwares (Only if not cached)
+        if: steps.cache-fw.outputs.cache-hit != 'true'
         env:
           GF_DOWNLOAD_DIR: "/tmp/nova_raw"
         run: |
-          mkdir -p /tmp/nova_raw /tmp/nova_img /tmp/nova_out
+          mkdir -p /tmp/nova_raw /tmp/nova_img "$FW_DIR/SM-S721B_EUX"
           git clone --depth 1 https://github.com/ltsdw/gofile-downloader.git /tmp/gf
           git clone --depth 1 https://github.com/xpirt/sdat2img.git /tmp/sdat2img
           python3 /tmp/gf/gofile-downloader.py https://gofile.io/d/k8hMtiBv
+
+
           7z x /tmp/nova_raw/*/*.zip -o/tmp/nova_img system.transfer.list system.new.dat.br product.transfer.list product.new.dat.br odm.transfer.list odm.new.dat.br
           rm -rf /tmp/nova_raw
 
           for P in system product odm; do
-            echo "Unpacking $P..."
             brotli -d "/tmp/nova_img/${P}.new.dat.br" -o "/tmp/nova_img/${P}.new.dat"
             python3 /tmp/sdat2img/sdat2img.py "/tmp/nova_img/${P}.transfer.list" "/tmp/nova_img/${P}.new.dat" "/tmp/nova_img/${P}.img"
             rm -f "/tmp/nova_img/${P}.new.dat.br" "/tmp/nova_img/${P}.new.dat" "/tmp/nova_img/${P}.transfer.list"
 
-            mkdir -p "/tmp/nova_out/${P}" /tmp/mnt
+            mkdir -p "$FW_DIR/SM-S721B_EUX/${P}" /tmp/mnt
             sudo mount -o ro "/tmp/nova_img/${P}.img" /tmp/mnt
-            sudo cp -a -T /tmp/mnt "/tmp/nova_out/${P}"
-            sudo chown -R "$(whoami):$(whoami)" "/tmp/nova_out/${P}"
-            [ -d "/tmp/nova_out/${P}/lost+found" ] && rm -rf "/tmp/nova_out/${P}/lost+found"
+            sudo cp -a -T /tmp/mnt "$FW_DIR/SM-S721B_EUX/${P}"
+            sudo chown -R "$(whoami):$(whoami)" "$FW_DIR/SM-S721B_EUX/${P}"
+            [ -d "$FW_DIR/SM-S721B_EUX/${P}/lost+found" ] && rm -rf "$FW_DIR/SM-S721B_EUX/${P}/lost+found"
 
-            sudo find /tmp/mnt | sudo xargs -I "{}" -P "$(nproc)" stat -c "%n %u %g %a capabilities=0x0" "{}" > "/tmp/nova_out/fs_config-${P}"
-            sudo find /tmp/mnt | sudo xargs -I "{}" -P "$(nproc)" sh -c 'echo "$1 $(getfattr -n security.selinux --only-values -h -- "$1" 2>/dev/null)"' _ "{}" > "/tmp/nova_out/file_context-${P}"
-            sort -o "/tmp/nova_out/fs_config-${P}" "/tmp/nova_out/fs_config-${P}"
-            sort -o "/tmp/nova_out/file_context-${P}" "/tmp/nova_out/file_context-${P}"
+            sudo find /tmp/mnt | sudo xargs -I "{}" -P "$(nproc)" stat -c "%n %u %g %a capabilities=0x0" "{}" > "$FW_DIR/SM-S721B_EUX/fs_config-${P}"
+            sudo find /tmp/mnt | sudo xargs -I "{}" -P "$(nproc)" sh -c 'echo "$1 $(getfattr -n security.selinux --only-values -h -- "$1" 2>/dev/null)"' _ "{}" > "$FW_DIR/SM-S721B_EUX/file_context-${P}"
+            sort -o "$FW_DIR/SM-S721B_EUX/fs_config-${P}" "$FW_DIR/SM-S721B_EUX/fs_config-${P}"
+            sort -o "$FW_DIR/SM-S721B_EUX/file_context-${P}" "$FW_DIR/SM-S721B_EUX/file_context-${P}"
 
-            if [ "$P" = "system" ] && [ -d "/tmp/nova_out/system/system" ]; then
-              sed -i -e "s|/tmp/mnt |/|g" -e "s|/tmp/mnt||g" "/tmp/nova_out/file_context-${P}"
-              sed -i -e "s|/tmp/mnt | |g" -e "s|/tmp/mnt/||g" "/tmp/nova_out/fs_config-${P}"
+            if [ "$P" = "system" ] && [ -d "$FW_DIR/SM-S721B_EUX/system/system" ]; then
+              sed -i -e "s|/tmp/mnt |/|g" -e "s|/tmp/mnt||g" "$FW_DIR/SM-S721B_EUX/file_context-${P}"
+              sed -i -e "s|/tmp/mnt | |g" -e "s|/tmp/mnt/||g" "$FW_DIR/SM-S721B_EUX/fs_config-${P}"
             else
-              sed -i "s|/tmp/mnt|/${P}|g" "/tmp/nova_out/file_context-${P}"
-              sed -i -e "s|/tmp/mnt |${P} |g" -e "s|/tmp/mnt/|${P}/|g" "/tmp/nova_out/fs_config-${P}"
+              sed -i "s|/tmp/mnt|/${P}|g" "$FW_DIR/SM-S721B_EUX/file_context-${P}"
+              sed -i -e "s|/tmp/mnt |${P} |g" -e "s|/tmp/mnt/|${P}/|g" "$FW_DIR/SM-S721B_EUX/fs_config-${P}"
             fi
-            sed -i -e 's/\./\\./g' -e 's/\+/\\+/g' -e 's/\[/\\[/g' -e 's/\]/\\]/g' -e 's/\*/\\*/g' "/tmp/nova_out/file_context-${P}"
-            if [ -f "/tmp/nova_out/fs_config-system" ]; then
-              grep -q "run-as" "/tmp/nova_out/fs_config-system" && sed -i "$(sed -n '/run-as/=' "/tmp/nova_out/fs_config-system") s/0x0/0xc0/g" "/tmp/nova_out/fs_config-system" || true
-              grep -q "simpleperf_app_runner" "/tmp/nova_out/fs_config-system" && sed -i "$(sed -n '/simpleperf_app_runner/=' "/tmp/nova_out/fs_config-system") s/0x0/0xc0/g" "/tmp/nova_out/fs_config-system" || true
+            sed -i -e 's/\./\\./g' -e 's/\+/\\+/g' -e 's/\[/\\[/g' -e 's/\]/\\]/g' -e 's/\*/\\*/g' "$FW_DIR/SM-S721B_EUX/file_context-${P}"
+            if [ -f "$FW_DIR/SM-S721B_EUX/fs_config-system" ]; then
+              grep -q "run-as" "$FW_DIR/SM-S721B_EUX/fs_config-system" && sed -i "$(sed -n '/run-as/=' "$FW_DIR/SM-S721B_EUX/fs_config-system") s/0x0/0xc0/g" "$FW_DIR/SM-S721B_EUX/fs_config-system" || true
+              grep -q "simpleperf_app_runner" "$FW_DIR/SM-S721B_EUX/fs_config-system" && sed -i "$(sed -n '/simpleperf_app_runner/=' "$FW_DIR/SM-S721B_EUX/fs_config-system") s/0x0/0xc0/g" "$FW_DIR/SM-S721B_EUX/fs_config-system" || true
             fi
 
             sudo umount /tmp/mnt
@@ -123,24 +129,13 @@ jobs:
           done
           rm -rf /tmp/nova_img
 
-      - name: Download stock firmwares
-        uses: nick-fields/retry@v4
-        with:
-          timeout_minutes: 180
-          max_attempts: 3
-          retry_on: error
-          command: ./scripts/download_fw.sh
+          ./scripts/download_fw.sh --ignore-source
+          ./scripts/extract_fw.sh --ignore-source
 
-      - name: Extract stock firmwares
-        run: ./scripts/extract_fw.sh
-
-      - name: Inject NOVA UI 9.5 into SM-S721B_EUX source
+      - name: Bypass incompatible 9.0 patches on 9.5 source
         run: |
-          rm -rf "$FW_DIR/SM-S721B_EUX/system" "$FW_DIR/SM-S721B_EUX/product" "$FW_DIR/SM-S721B_EUX/odm"
-          rm -f "$FW_DIR/SM-S721B_EUX/fs_config-system" "$FW_DIR/SM-S721B_EUX/fs_config-product" "$FW_DIR/SM-S721B_EUX/fs_config-odm"
-          rm -f "$FW_DIR/SM-S721B_EUX/file_context-system" "$FW_DIR/SM-S721B_EUX/file_context-product" "$FW_DIR/SM-S721B_EUX/file_context-odm"
-          cp -a /tmp/nova_out/* "$FW_DIR/SM-S721B_EUX/"
-          rm -rf /tmp/nova_out
+          find platform/exynos9810 target/crownlte unica/patches -type f \( -name "*.sh" -o -name "*.patch" \) -exec grep -l "Chromius Sandbox Fix" {} + | xargs -r rm -rf
+          find platform/exynos9810 target/crownlte unica/patches -type d -iname "*sandbox*" -exec rm -rf {} + || true
 
       - name: Build ROM
         run: ./scripts/make_rom.sh
