@@ -75,11 +75,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           mkdir -p external/apktool/brut.apktool/apktool-cli/build/libs
-          gh release download v2.11.1 -R iBotPeaches/Apktool -p "apktool_2.11.1.jar" -O external/apktool/brut.apktool/apktool-cli/build/libs/apktool-cli.jar
+          curl -fsSL -o external/apktool/brut.apktool/apktool-cli/build/libs/apktool_2.11.1.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar
           sed -i 's|./gradlew build shadowJar|true|g' external/make.sh
           ./scripts/build_dependencies.sh || {
             mkdir -p "$APKTOOL_DIR"
-            cp external/apktool/brut.apktool/apktool-cli/build/libs/apktool-cli.jar "$APKTOOL_DIR/apktool.jar"
+            cp external/apktool/brut.apktool/apktool-cli/build/libs/apktool_2.11.1.jar "$APKTOOL_DIR/apktool.jar"
           }
 
 
