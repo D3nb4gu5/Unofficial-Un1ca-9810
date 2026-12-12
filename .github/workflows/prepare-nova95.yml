@@ -91,6 +91,8 @@ jobs:
         env:
           GF_DOWNLOAD_DIR: "/tmp/nova_raw"
         run: |
+         sed -i "s/\.decode()/\.decode('utf-8', errors='ignore')/g" out/tools/bin/unpack_bootimg || true
+
           mkdir -p /tmp/nova_raw /tmp/nova_img "$FW_DIR/SM-S721B_EUX"
           git clone --depth 1 https://github.com/ltsdw/gofile-downloader.git /tmp/gf
           git clone --depth 1 https://github.com/xpirt/sdat2img.git /tmp/sdat2img
