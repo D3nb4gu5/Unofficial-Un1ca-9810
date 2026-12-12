@@ -70,12 +70,16 @@ jobs:
           } >> "$GITHUB_ENV"
           sed -e "/Automatically/d" -e "s/\"//g" "$OUT_DIR/config.sh" >> "$GITHUB_ENV"
           echo "$TOOLS_DIR/bin" >> "$GITHUB_PATH"
-
       - name: Build dependencies
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
+          mkdir -p external/apktool/brut.apktool/apktool-cli/build/libs
+          gh release download v2.11.1 -R iBotPeaches/Apktool -p "apktool_2.11.1.jar" -O external/apktool/brut.apktool/apktool-cli/build/libs/apktool-cli.jar
+          sed -i 's|./gradlew build shadowJar|true|g' external/make.sh
           ./scripts/build_dependencies.sh || {
             mkdir -p "$APKTOOL_DIR"
-            wget -qO "$APKTOOL_DIR/apktool.jar" https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar
+            cp external/apktool/brut.apktool/apktool-cli/build/libs/apktool-cli.jar "$APKTOOL_DIR/apktool.jar"
           }
 
 
@@ -155,9 +159,19 @@ jobs:
         run: |
           for i in 1 2 3 4 5; do ./scripts/make_rom.sh && break || sleep 15; done
 
-      - name: Upload ROM artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: UN1CA-OneUI9.5-crownlte
-          path: out/*.zip
-          retention-days: 3
+      - name: Upload ROM to GoFile
+        run: |
+          ROM_FILE=$(find out -type f \( -name "*.zip" -o -name "*.tar*" \) | head -n 1)
+          if [ -z "$ROM_FILE" ]; then
+            echo "Error: File ROM tidak ditemukan di folder out!"
+            ls -la out/
+            exit 1
+          fi
+          ls -lh "$ROM_FILE"
+          echo "Uploading $ROM_FILE to GoFile..."
+          RESPONSE=$(curl -s -F "file=@${ROM_FILE}" "https://upload.gofile.io/uploadfile")
+          DOWNLOAD_LINK=$(echo "$RESPONSE" | jq -r '.data.downloadPage')
+          echo "=========================================="
+          echo "LINK DOWNLOAD ROM: $DOWNLOAD_LINK"
+          echo "=========================================="
+
