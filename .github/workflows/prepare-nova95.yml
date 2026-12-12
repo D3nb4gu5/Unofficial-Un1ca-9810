@@ -146,7 +146,8 @@ jobs:
           find platform/exynos9810 target/crownlte unica/patches -type f \( -name "*.sh" -o -name "*.patch" \) -exec grep -l "Chromius Sandbox Fix" {} + | xargs -r rm -rf
           find platform/exynos9810 target/crownlte unica/patches -type d -iname "*sandbox*" -exec rm -rf {} + || true
           sed -i 's/ABORT "UsbHostRestrictor/LOGW "UsbHostRestrictor/g' unica/patches/legacy/customize.sh || true
-          find platform/exynos9810 target/crownlte unica -name "customize.sh" -exec sed -i '/CSC blobs missing/d' {} +
+          rm -rf platform/exynos9810/patches/csc
+
 
 
       - name: Build ROM
