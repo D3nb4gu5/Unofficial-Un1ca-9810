@@ -157,7 +157,8 @@ jobs:
 
       - name: Build ROM
         run: |
-         for i in 1 2 3 4 5; do ./scripts/make_rom.sh --no-download && break || sleep 15; done
+         for i in 1 2 3 4 5; do ./scripts/make_rom.sh --build-rom-zip && break || sleep 15; done
+
 
 
       - name: Upload ROM to GoFile
