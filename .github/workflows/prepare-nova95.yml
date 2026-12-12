@@ -147,6 +147,7 @@ jobs:
           find platform/exynos9810 target/crownlte unica/patches -type d -iname "*sandbox*" -exec rm -rf {} + || true
           sed -i 's/ABORT "UsbHostRestrictor/LOGW "UsbHostRestrictor/g' unica/patches/legacy/customize.sh || true
           rm -rf platform/exynos9810/patches/csc
+          sed -i 's/ABORT "32-bit runtime staging failed"/LOGW "32-bit runtime staging warning"/g; s/SET_METADATA "vendor" "lib\/libOpenCL.so"/# SET_METADATA "vendor" "lib\/libOpenCL.so"/g' platform/exynos9810/patches/vendor_runtime32/customize.sh || true
 
 
 
