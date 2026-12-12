@@ -76,7 +76,7 @@ jobs:
           ./scripts/build_dependencies.sh || {
             mkdir -p "$APKTOOL_DIR"
             wget -qO "$APKTOOL_DIR/apktool.jar" https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar
-
+          }
 
 
       - name: Restore cached unpacked firmwares
