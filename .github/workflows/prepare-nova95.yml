@@ -76,6 +76,8 @@ jobs:
         run: |
           mkdir -p external/apktool/brut.apktool/apktool-cli/build/libs
           curl -fsSL -o external/apktool/brut.apktool/apktool-cli/build/libs/apktool_2.11.1.jar https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar
+                 cp external/apktool/brut.apktool/apktool-cli/build/libs/apktool_2.11.1.jar external/apktool/brut.apktool/apktool-cli/build/libs/apktool-cli.jar
+
           sed -i 's|./gradlew build shadowJar|true|g' external/make.sh
           ./scripts/build_dependencies.sh || {
             mkdir -p "$APKTOOL_DIR"
