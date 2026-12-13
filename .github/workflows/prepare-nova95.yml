@@ -100,7 +100,7 @@ jobs:
         if: steps.cache-fw.outputs.cache-hit == 'true'
         run: |
           mkdir -p out
-          tar -zstd -xf fw-nova95-crownlte.tar.zst -C out
+          tar --zstd -xf fw-nova95-crownlte.tar.zst -C out
 
       - name: Prepare NOVA UI 9.5 & Target Firmwares (only if not cached)
         if: steps.cache-fw.outputs.cache-hit != 'true'
