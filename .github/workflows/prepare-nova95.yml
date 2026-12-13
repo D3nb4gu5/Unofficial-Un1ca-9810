@@ -172,9 +172,11 @@ jobs:
          for i in 1 2 3 4 5; do ./scripts/make_rom.sh --build-rom-zip && break || sleep 15; done
 
       - name: Save full firmwares cache (Always)
-        if: always() && steps.cache-fw.outputs.cache-hit != 'true' && hashFiles('out/fw/**') != ''
+        if: always() && steps.cache-fw.outputs.cache-hit != 'true'
         run: |
-          tar -I "zstd -3 -T0" -cf fw-nova95-crownlte.tar.zst -C out fw
+          [ -d out/fw ] && tar -I "zstd -3 -T0" -cf fw-nova95-crownlte.tar.zst -C out fw || true
+
+
 
       - name: Upload full firmwares cache
         if: always() && steps.cache-fw.outputs.cache-hit != 'true' && hashFiles('fw-nova95-crownlte.tar.zst') != ''
