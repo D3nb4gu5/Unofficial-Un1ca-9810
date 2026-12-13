@@ -162,7 +162,8 @@ jobs:
           find platform/exynos9810 target/crownlte unica/patches -type f \( -name "*.sh" -o -name "*.patch" \) -exec grep -l "Chromius Sandbox Fix" {} + | xargs -r rm -rf
           find platform/exynos9810 target/crownlte unica/patches -type d -iname "*sandbox*" -exec rm -rf {} + || true
           sed -i 's/ABORT "UsbHostRestrictor/LOGW "UsbHostRestrictor/g' unica/patches/legacy/customize.sh || true
-          rm -rf platform/exynos9810/patches/csc
+          rm -rf platform/exynos9810/patches/csc platform/exynos9810/patches/infinity_wallpaper
+
           sed -i 's/ABORT "32-bit runtime staging failed"/LOGW "32-bit runtime staging warning"/g; s/SET_METADATA "vendor" "lib\/libOpenCL.so"/# SET_METADATA "vendor" "lib\/libOpenCL.so"/g' platform/exynos9810/patches/vendor_runtime32/customize.sh || true
 
 
@@ -186,7 +187,7 @@ jobs:
 
       - name: Build ROM
         run: |
-         for i in 1 2 3 4 5; do ./scripts/make_rom.sh --build-rom-zip && break || sleep 15; done
+         ./scripts/make_rom.sh --build-rom-zip
 
 
 
@@ -203,7 +204,9 @@ jobs:
           fi
           ls -lh "$ROM_FILE"
           echo "Uploading $ROM_FILE to GoFile..."
-          RESPONSE=$(curl -s -F "file=@${ROM_FILE}" "https://upload.gofile.io/uploadfile")
+          SERVER=$(curl -s https://api.gofile.io/servers | jq -r '.data.servers[0].name')
+          RESPONSE=$(curl -sS -F "file=@${ROM_FILE}" "https://${SERVER}.gofile.io/contents/uploadfile")
+
           DOWNLOAD_LINK=$(echo "$RESPONSE" | jq -r '.data.downloadPage')
           echo "=========================================="
           echo "LINK DOWNLOAD ROM: $DOWNLOAD_LINK"
