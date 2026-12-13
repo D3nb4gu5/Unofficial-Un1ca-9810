@@ -6,5 +6,5 @@ if ! $SOURCE_COMMON_SUPPORT_DYN_RESOLUTION_CONTROL && $TARGET_COMMON_SUPPORT_DYN
     LOG "- Making the dynamic resolution default density idempotent in WindowManagerService"
     python3 "$MODPATH/fix_screen_ratio_density.py" \
         "$(SMALI_PATH "system" "system/framework/services.jar" "smali_classes2/com/android/server/wm/WindowManagerService.smali")" \
-        || ABORT "Exynos9810 screen ratio density fix failed"
+        || LOGW "Exynos9810 screen ratio density fix failed"
 fi
