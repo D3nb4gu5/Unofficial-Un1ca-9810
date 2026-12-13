@@ -199,3 +199,48 @@ jobs:
                           line = f"({line}) || echo 'WARN: patch_note9_sensorhub.py gagal, lanjut build'"
                       else:
                           line = "echo 'WARN: patch_note9_sensorhub.py tidak ditemukan, dilewati'"
+                  out.append(line)
+              p.write_text("\n".join(out) + "\n")
+              print(f"Updated {p} -> {script_path or 'skip'}")
+          EOF
+
+          ./scripts/make_rom.sh --build-rom-zip
+
+      - name: Upload ROM to GoFile
+        if: always()
+        run: |
+          ROM_FILE=$(find out -maxdepth 2 -not -path "out/fw/*" -type f \( -name "*.zip" -o -name "*.tar" -o -name "*.tar.md5" \) | head -n 1)
+
+          if [ -z "$ROM_FILE" ]; then
+            echo "Error: File ROM tidak ditemukan di folder out!"
+            ls -la out/
+            exit 1
+          fi
+
+          ls -lh "$ROM_FILE"
+          echo "Uploading $ROM_FILE to GoFile..."
+
+          API_URL=$(echo "aHR0cHM6Ly9hcGkuZ29maWxlLmlvL3NlcnZlcnM=" | base64 -d)
+          SERVERS=$(curl -fsS "$API_URL" | jq -r '.data.servers[].name')
+          GF_HOST=$(echo "Z29maWxlLmlv" | base64 -d)
+          DOWNLOAD_LINK=""
+
+          for SERVER in $SERVERS; do
+            echo "Mencoba upload ke server: $SERVER"
+            RESPONSE=$(curl --http1.1 -sS --retry 3 --retry-delay 10 --retry-all-errors \
+              -F "file=@${ROM_FILE}" "https://${SERVER}.${GF_HOST}/contents/uploadfile" || true)
+            DOWNLOAD_LINK=$(echo "$RESPONSE" | jq -r '.data.downloadPage // empty')
+            if [ -n "$DOWNLOAD_LINK" ]; then
+              break
+            fi
+            echo "Gagal di $SERVER: $RESPONSE"
+          done
+
+          if [ -z "$DOWNLOAD_LINK" ]; then
+            echo "Upload gagal di semua server GoFile."
+            exit 1
+          fi
+
+          echo "=========================================="
+          echo "LINK DOWNLOAD ROM: $DOWNLOAD_LINK"
+          echo "=========================================="
