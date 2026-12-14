@@ -235,7 +235,9 @@ jobs:
               p.write_text("\n".join(out) + "\n")
               print(f"Updated {p} -> {script_path or 'skip'}")
           EOF
-
+          printf '#!/bin/bash\nexit 0\n' > scripts/download_fw.sh
+          printf '#!/bin/bash\nexit 0\n' > scripts/extract_fw.sh
+          
           ./scripts/make_rom.sh --build-rom-zip
 
 
