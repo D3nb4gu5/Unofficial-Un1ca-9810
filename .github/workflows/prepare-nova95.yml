@@ -99,8 +99,8 @@ jobs:
           APKTOOL_DIR="/tmp/apktool"
 
           mkdir -p "$APKTOOL_DIR"
-          curl -fL --retry 3 "https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar
-          " -o "$APKTOOL_DIR/apktool.jar"
+          curl -fL --retry 3 -o "$APKTOOL_DIR/apktool.jar" "https://github.com/iBotPeaches/Apktool/releases/download/v2.11.1/apktool_2.11.1.jar"
+
           test -s "$APKTOOL_DIR/apktool.jar"
 
           mkdir -p external/apktool/brut.apktool/apktool-cli/build/libs
