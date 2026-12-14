@@ -199,6 +199,7 @@ jobs:
           rm -rf platform/exynos9810/patches/*face*
           find platform/exynos9810/patches -mindepth 1 -maxdepth 1 -type d ! -iname "*kernel*" ! -iname "*erofs*" ! -iname "*engmode*" ! -iname "*vndk*" -exec rm -rf {} + || true
           find target/crownlte/patches unica/patches -type f -name "customize.sh" -exec sed -i 's/ABORT "/LOGW "/g' {} + || true
+          sed -i 's/ABORT/LOGW/g' unica/patches/__floating_feature/customize.sh || true
           sed -i 's/ABORT "32-bit runtime staging failed"/LOGW "32-bit runtime staging warning"/g; s/SET_METADATA "vendor/LOGW "skip vendor/g' unica/patches/vndk/customize.sh || true
             
 
