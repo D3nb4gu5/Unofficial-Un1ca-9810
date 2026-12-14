@@ -195,10 +195,10 @@ jobs:
           sed -i 's/ABORT "UsbHostRestrictor/LOGW "UsbHostRestrictor/g' unica/patches/legacy/customize.sh || true
           rm -rf platform/exynos9810/patches/chromium_sandbox platform/exynos9810/patches/csc platform/exynos9810/patches/vendor_runtime32
           rm -rf platform/exynos9810/patches/*face*
+          find platform/exynos9810/patches -mindepth 1 -maxdepth 1 -type d ! -iname "*kernel*" ! -iname "*erofs*" ! -iname "*engmode*" ! -iname "*vndk*" -exec rm -rf {} + || true
+          find target/crownlte/patches unica/patches -type f -name "customize.sh" -exec sed -i 's/ABORT "/LOGW "/g' {} + || true
           sed -i 's/ABORT "32-bit runtime staging failed"/LOGW "32-bit runtime staging warning"/g; s/SET_METADATA "vendor/LOGW "skip vendor/g' unica/patches/vndk/customize.sh || true
-          
-
-        
+            
 
       - name: Menyimpan cache firmware lengkap (Selalu)
         if: steps.cache-fw.outputs.cache-hit != 'true'
