@@ -2,6 +2,8 @@ name: Build UN1CA One UI 9.5 (crownlte)
 
 on:
   workflow_dispatch:
+permissions:
+  contents: write
 
 jobs:
   build-nova95:
