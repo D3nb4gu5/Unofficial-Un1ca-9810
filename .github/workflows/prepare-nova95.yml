@@ -249,7 +249,7 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          ROM_ZIP=$(find out -maxdepth 2 -name "*.zip" | head -n 1)
+          ROM_ZIP=$(find out -maxdepth 2 -not -path "out/fw/*" -not -name "*target-files*" -name "*.zip" | head -n 1)
           test -f "$ROM_ZIP"
           BASENAME=$(basename "$ROM_ZIP")
           mkdir -p upload_parts
