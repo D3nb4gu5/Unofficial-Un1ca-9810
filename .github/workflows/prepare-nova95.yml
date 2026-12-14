@@ -192,6 +192,8 @@ jobs:
           sed -i 's/ABORT "UsbHostRestrictor/LOGW "UsbHostRestrictor/g' unica/patches/legacy/customize.sh || true
           rm -rf platform/exynos9810/patches/csc
           sed -i 's/ABORT "32-bit runtime staging failed"/LOGW "32-bit runtime staging warning"/g; s/SET_METADATA "vendor/LOGW "skip vendor/g' unica/patches/vndk/customize.sh || true
+          rm -rf platform/exynos9810/patches/vendor_runtime32
+
 
       - name: Build ROM
         run: |
