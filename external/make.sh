@@ -228,7 +228,7 @@ if $SAMLOADER; then
 fi
 if $SIGNAPK; then
     SIGNAPK_CMDS=(
-        "./gradlew build"
+        "./gradlew build shadowJar --stacktrace"
         "cp -a \"scripts/linux/signapk\" \"$TOOLS_DIR/bin\""
         "cp -a \"signapk/build/libs/signapk-all.jar\" \"$TOOLS_DIR/bin/signapk.jar\""
     )
