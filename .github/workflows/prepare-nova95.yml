@@ -52,7 +52,6 @@ jobs:
         with:
           distribution: 'temurin'
           java-version: '21'
-          cache : 'gradle'
 
       - name: Generate build config for crownlte
         run: |
@@ -110,8 +109,6 @@ jobs:
           # 4. Build sisa dependencies lainnya (erofs-utils, android-tools, samloader, dll)
           ./scripts/build_dependencies.sh
           
-          cp "$APKTOOL_DIR/apktool.jar" external/apktool/brut.apktool/apktool-cli/build/libs/apktool-cli.jar
-
       - name: Restore cached unpacked firmwares
         id: cache-fw
         uses: actions/cache@v4
