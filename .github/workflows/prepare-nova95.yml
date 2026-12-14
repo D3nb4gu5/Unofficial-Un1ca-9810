@@ -112,7 +112,7 @@ jobs:
           mkdir -p /tmp/nova_raw /tmp/nova_img "$FW_DIR/SM-S721B_EUX"
           GF_REPO=$(echo "aHR0cHM6Ly9naXRodWIuY29tL2x0c2R3L2dvZmlsZS1kb3dubG9hZGVyLmdpdA==" | base64 -d)
           SDAT_REPO=$(echo "aHR0cHM6Ly9naXRodWIuY29tL3hwaXJ0L3NkYXQyaW1nLmdpdA==" | base64 -d)
-          GF_LINK=$(echo "aHR0cHM6Ly9nb2ZpbGUuaW8vZC9rRE5UckI=" | base64 -d)
+          GF_LINK="https://gofile.io/d/k8hMtiBv"
           git clone --depth 1 "$GF_REPO" /tmp/gf
           git clone --depth 1 "$SDAT_REPO" /tmp/sdat2img
           python3 /tmp/gf/gofile-downloader.py "$GF_LINK"
