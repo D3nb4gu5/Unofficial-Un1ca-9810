@@ -157,6 +157,12 @@ jobs:
           ./scripts/download_fw.sh --ignore-source
           ./scripts/extract_fw.sh --ignore-source
 
+          if [ ! -f "out/fw/SM-N960F_XID/system/system/etc/floating_feature.xml" ]; then
+          mkdir -p out/fw/SM-N960F_XID/system/system/etc
+          cp out/fw/SM-S721B_EUX/system/system/etc/floating_feature.xml out/fw/SM-N960F_XID/system/system/etc/floating_feature.xml
+          fi
+
+
       - name: Bypass incompatible 9.0 patches on 9.5 source
         run: |
           find platform/exynos9810 target/crownlte unica/patches -type f \( -name "*.sh" -o -name "*.patch" \) -exec grep -l "ABORT" {} + | xargs -r sed -i 's/\bABORT\b/LOGW/g' || true
