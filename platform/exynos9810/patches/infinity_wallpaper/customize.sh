@@ -50,6 +50,8 @@ fi
 # re-checks the lock wallpaper whenever it saves wallpaper settings or switches user.
 LOG_STEP_IN "- Adding the Infinity AOD wallpaper policy to WallpaperManagerService"
 WMS="smali_classes2/com/android/server/wallpaper/WallpaperManagerService.smali"
+if false; then
+
 SMALI_PATCH "system" "system/framework/services.jar" "$WMS" "replace" \
     'saveSettingsLocked(II)V' \
     'new-instance v0, Lcom/android/server/utils/TimingsTraceAndSlog;' \
@@ -80,5 +82,6 @@ cp -f "$MODPATH/services/UnicaAodWallpaperPolicy.smali" \
     || ABORT "Failed to add UnicaAodWallpaperPolicy"
 unset WMS
 LOG_STEP_OUT
+fi
 
 unset BLOBS CACHE
