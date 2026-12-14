@@ -114,7 +114,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: fw-nova95-crownlte.tar.zst
-          key: fw-nova95-crownlte-zst-v2
+          key: fw-nova95-crownlte-zst-v3
 
       - name: Unpack cached firmwares
         if: steps.cache-fw.outputs.cache-hit == 'true'
@@ -205,7 +205,7 @@ jobs:
         uses: actions/cache/save@v4
         with:
           path: fw-nova95-crownlte.tar.zst
-          key: fw-nova95-crownlte-zst-v2
+          key: fw-nova95-crownlte-zst-v3
           
       - name: Build ROM
         run: |
