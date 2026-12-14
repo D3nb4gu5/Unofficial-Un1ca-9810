@@ -135,10 +135,12 @@ jobs:
           GF_LINK="https://gofile.io/d/k8hMtiBv"
           git clone --depth 1 "$GF_REPO" /tmp/gf
           git clone --depth 1 "$SDAT_REPO" /tmp/sdat2img
+          
           python3 /tmp/gf/gofile-downloader.py "$GF_LINK"
+          ZIP_FILE=$(find /tmp/nova_raw . -maxdepth 3 -name "NOVA-UI-*.zip" | head -n 1)
+          7z x "$ZIP_FILE" -o/tmp/nova_img system.transfer.list system.new.dat.br product.transfer.list product.new.dat.br odm.transfer.list odm.new.dat.br
+          rm -rf /tmp/nova_raw "$ZIP_FILE"
 
-          7z x /tmp/nova_raw/*.zip -o/tmp/nova_img system.transfer.list system.new.dat.br product.transfer.list product.new.dat.br odm.new.dat.br odm.transfer.list -y
-          rm -rf /tmp/nova_raw
 
           for P in system product odm; do
             brotli -d "/tmp/nova_img/${P}.new.dat.br" -o "/tmp/nova_img/${P}.new.dat"
