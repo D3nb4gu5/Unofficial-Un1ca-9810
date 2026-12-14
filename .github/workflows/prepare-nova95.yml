@@ -179,7 +179,7 @@ jobs:
           rm -rf /tmp/nova_img
           ./scripts/download_fw.sh --ignore-source
           ./scripts/extract_fw.sh --ignore-source
-          sed -i 's|^SOURCE_FIRMWARE=.*|SOURCE_FIRMWARE="SM-S721B/EUX/350000000000000"|g' unica/configs/version.sh platform/exynos9810/config.sh
+          sed -i 's|^SOURCE_FIRMWARE=.*|SOURCE_FIRMWARE="SM-S721B/EUX/350000000000000"|g' unica/configs/version.sh platform/exynos9810/config.sh target/crownlte/config.sh
           if [ ! -f "out/fw/SM-N960F_XID/system/system/etc/floating_feature.xml" ]; then
             mkdir -p out/fw/SM-N960F_XID/system/system/etc
             cp out/fw/SM-S721B_EUX/system/system/etc/floating_feature.xml out/fw/SM-N960F_XID/system/system/etc/floating_feature.xml
