@@ -123,7 +123,7 @@ jobs:
           tar --zstd -xf fw-nova95-crownlte.tar.zst -C out
 
       - name: Prepare NOVA UI 9.5 & Target Firmwares (only if not cached)
-        if: steps.cache-fw.outputs.cache-hit != 'true'
+        
         env:
           GF_DOWNLOAD_DIR: "/tmp/nova_raw"
         run: |
@@ -193,10 +193,6 @@ jobs:
 
       - name: Build ROM
         run: |
-          if [ ! -f "out/fw/SM-N960F_XID/system/system/etc/floating_feature.xml" ]; then
-            mkdir -p out/fw/SM-N960F_XID/system/system/etc
-            cp out/fw/SM-S721B_EUX/system/system/etc/floating_feature.xml out/fw/SM-N960F_XID/system/system/etc/floating_feature.xml
-          fi
 
           python3 - <<'EOF'
           from pathlib import Path
