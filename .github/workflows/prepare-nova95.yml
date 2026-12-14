@@ -73,7 +73,7 @@ jobs:
       
       - name: Build dependencies
         env:
-        GH_TOKEN: ${{ github.token }}
+         GH_TOKEN: ${{ github.token }}
         run: |
           set -e
           mkdir -p "$TOOLS_DIR/bin"
