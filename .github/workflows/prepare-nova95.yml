@@ -194,8 +194,11 @@ jobs:
           find platform/exynos9810 target/crownlte unica/patches -type d -iname "*Chromium Sandbox Fix*" -exec rm -rf {} +
           sed -i 's/ABORT "UsbHostRestrictor/LOGW "UsbHostRestrictor/g' unica/patches/legacy/customize.sh || true
           rm -rf platform/exynos9810/patches/chromium_sandbox platform/exynos9810/patches/csc platform/exynos9810/patches/vendor_runtime32
+          rm -rf platform/exynos9810/patches/*face*
           sed -i 's/ABORT "32-bit runtime staging failed"/LOGW "32-bit runtime staging warning"/g; s/SET_METADATA "vendor/LOGW "skip vendor/g' unica/patches/vndk/customize.sh || true
           
+
+        
 
       - name: Save full firmwares cache (Always)
         if: steps.cache-fw.outputs.cache-hit != 'true'
