@@ -177,6 +177,8 @@ jobs:
 
          
           rm -rf /tmp/nova_img
+          sed -i 's|^EXTRA_FIRMWARES=.*|EXTRA_FIRMWARES=""|g' unica/configs/version.sh platform/exynos9810/config.sh target/crownlte/config.sh || true
+
           ./scripts/download_fw.sh --ignore-source
           ./scripts/extract_fw.sh --ignore-source
           sed -i 's|^SOURCE_FIRMWARE=.*|SOURCE_FIRMWARE="SM-S721B/EUX/350000000000000"|g' unica/configs/version.sh platform/exynos9810/config.sh target/crownlte/config.sh
