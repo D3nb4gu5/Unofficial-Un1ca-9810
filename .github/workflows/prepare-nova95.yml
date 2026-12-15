@@ -234,8 +234,8 @@ jobs:
           print(f"Updated {p} -> {script_path or 'skip'}")
           EOF
 
-         printf '#!/bin/bash\nexit 0\n' > scripts/download_fw.sh
-         printf '#!/bin/bash\nexit 0\n' > scripts/extract_fw.sh
+          printf '#!/bin/bash\nexit 0\n' > scripts/download_fw.sh
+          printf '#!/bin/bash\nexit 0\n' > scripts/extract_fw.sh
 
          # Perbaiki tag XML self-closing pada floating_feature.xml dan ubah ABORT menjadi LOGW
          sed -i -E 's|<([A-Z0-9_]+) />|<\1></\1>|g' out/fw/SM-S721B_EUX/system/system/etc/floating_feature.xml out/fw/SM-N960F_XID/system/system/etc/floating_feature.xml || true
