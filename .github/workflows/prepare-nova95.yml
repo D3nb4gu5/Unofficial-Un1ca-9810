@@ -117,7 +117,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: fw-nova95-crownlte.tar.zst
-          key: fw-nova95-crownlte-zst-v3
+          key: fw-nova95-crownlte-zst-v1
 
       - name: Membongkar cache firmware
         if: steps.cache-fw.outputs.cache-hit == 'true'
@@ -135,7 +135,7 @@ jobs:
           mkdir -p /tmp/nova_raw /tmp/nova_img "$FW_DIR/SM-S721B_EUX"
           GF_REPO=$(echo "aHR0cHM6Ly9naXRodWIuY29tL2x0c2R3L2dvZmlsZS1kb3dubG9hZGVyLmdpdA==" | base64 -d)
           SDAT_REPO=$(echo "aHR0cHM6Ly9naXRodWIuY29tL3hwaXJ0L3NkYXQyaW1nLmdpdA==" | base64 -d)
-          GF_LINK="https://gofile.io/d/k8hMtiBv"
+          GF_LINK="https://gofile.io/d/84QXnWxH"
           git clone --depth 1 "$GF_REPO" /tmp/gf
           git clone --depth 1 "$SDAT_REPO" /tmp/sdat2img
           
@@ -206,7 +206,7 @@ jobs:
       - name: Menyimpan cache firmware lengkap (Selalu)
         if: steps.cache-fw.outputs.cache-hit != 'true'
         run: |
-          [ -d out/fw ] && tar -I "zstd -9 -T0" -cf fw-nova95-crownlte.tar.zst -C out fw || true
+          [ -d out/fw ] && tar -I "zstd -1 -T0" -cf fw-nova95-crownlte.tar.zst -C out fw || true
 
       - name: Sedang membangun ROM,bersabarlah...⏳️
         run: |
