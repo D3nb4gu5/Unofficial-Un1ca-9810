@@ -218,6 +218,8 @@ jobs:
          find unica/patches unica/mods -type f -name "customize.sh" -exec sed -i 's/ABORT/LOGW/g' {} + || true
 
          export ALLOW_NO_PROFMAN=true
+         sed -i 's|source "$1"|echo ">>> RUNNING: $1"; bash -x "$1"|g' scripts/make_rom.sh 2>/dev/null || find unica/patches unica/mods -name "customize.sh" -exec sed -i '1a echo ">>> PATCH: $0"; set -x' {} +
+         
          bash -x ./scripts/make_rom.sh --build-rom-zip
 
 
