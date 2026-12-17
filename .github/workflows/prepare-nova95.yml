@@ -210,29 +210,7 @@ jobs:
 
       - name: Sedang membangun ROM,bersabarlah...⏳️
         run: |
-         python3 - <<'EOF'
-         from pathlib import Path
-
-         matches = list(Path.cwd().rglob("patch_note9_sensorhub.py"))
-         script_path = str(matches[0].resolve()) if matches else ""
-
-         for p in Path.cwd().rglob("infinity_wallpaper/customize.sh"):
-          lines = p.read_text().splitlines()
-          out = []
-          for line in lines:
-            if "patch_note9_sensorhub.py" in line:
-              if script_path:
-                line = line.replace(
-                    "platform/exynos9810/patches/infinity_wallpaper/patch_note9_sensorhub.py",
-                    script_path,
-                )
-                line = f"(({line}) || echo 'WARN: patch_note9_sensorhub.py gagal, lanjut build')"
-              else:
-                line = "echo 'WARN: patch_note9_sensorhub.py tidak ditemukan, dilewati'"
-            out.append(line)
-          p.write_text("\n".join(out) + "\n")
-          print(f"Updated {p} -> {script_path or 'skip'}")
-          EOF
+         python3 -c 'from pathlib import Path; m = list(Path.cwd().rglob("patch_note9_sensorhub.py")); sp = str(m[0].resolve()) if m else ""; [p.write_text("\n".join([f"({l.replace(\"platform/exynos9810/patches/infinity_wallpaper/patch_note9_sensorhub.py\", sp)}) || echo WARN" if sp else "echo WARN" if "patch_note9_sensorhub.py" in l else l for l in p.read_text().splitlines()]) + "\n") for p in Path.cwd().rglob("infinity_wallpaper/customize.sh")]'
 
           printf '#!/bin/bash\nexit 0\n' > scripts/download_fw.sh
           printf '#!/bin/bash\nexit 0\n' > scripts/extract_fw.sh
