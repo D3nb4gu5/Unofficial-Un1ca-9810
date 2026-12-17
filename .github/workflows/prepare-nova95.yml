@@ -218,7 +218,7 @@ jobs:
          find unica/patches unica/mods -type f -name "customize.sh" -exec sed -i 's/ABORT/LOGW/g' {} + || true
 
          export ALLOW_NO_PROFMAN=true
-         ./scripts/make_rom.sh --build-rom-zip
+         bash -x ./scripts/make_rom.sh --build-rom-zip
 
 
 
