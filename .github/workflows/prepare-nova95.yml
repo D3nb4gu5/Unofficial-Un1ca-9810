@@ -210,7 +210,8 @@ jobs:
 
       - name: Sedang membangun ROM,bersabarlah...⏳️
         run: |
-         python3 -c 'from pathlib import Path; m = list(Path.cwd().rglob("patch_note9_sensorhub.py")); sp = str(m[0].resolve()) if m else ""; [p.write_text("\n".join([f"({l.replace(\"platform/exynos9810/patches/infinity_wallpaper/patch_note9_sensorhub.py\", sp)}) || echo WARN" if sp else "echo WARN" if "patch_note9_sensorhub.py" in l else l for l in p.read_text().splitlines()]) + "\n") for p in Path.cwd().rglob("infinity_wallpaper/customize.sh")]'
+         python3 -c 'from pathlib import Path; m = list(Path.cwd().rglob("patch_note9_sensorhub.py")); sp = str(m[0].resolve()) if m else ""; old = "platform/exynos9810/patches/infinity_wallpaper/patch_note9_sensorhub.py"; [p.write_text("\n".join([("(" + l.replace(old, sp) + ") || echo WARN") if sp else "echo WARN" if "patch_note9_sensorhub.py" in l else l for l in p.read_text().splitlines()]) + "\n") for p in Path.cwd().rglob("infinity_wallpaper/customize.sh")]'
+
 
           printf '#!/bin/bash\nexit 0\n' > scripts/download_fw.sh
           printf '#!/bin/bash\nexit 0\n' > scripts/extract_fw.sh
