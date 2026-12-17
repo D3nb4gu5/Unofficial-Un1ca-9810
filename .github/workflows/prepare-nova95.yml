@@ -141,6 +141,8 @@ jobs:
           
           python3 /tmp/gf/gofile-downloader.py "$GF_LINK"
           ZIP_FILE=$(find /tmp/nova_raw -maxdepth 3 -name "*.zip" | head -n 1)
+          7z l "$ZIP_FILE"
+
 
           7z x "$ZIP_FILE" -o/tmp/nova_img system.transfer.list system.new.dat.br product.transfer.list product.new.dat.br odm.transfer.list odm.new.dat.br
           rm -rf /tmp/nova_raw "$ZIP_FILE"
