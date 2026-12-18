@@ -266,7 +266,6 @@ ADD_TO_WORK_DIR()
         return 1
     fi
 
-        fi
     else
         LOG "- Adding $(sed -e "s|$WORK_DIR||" -e "s|/\.||" <<< "$TARGET_FILE") from ${SOURCE//$SRC_DIR\//}"
         if [ ! -d "$SOURCE_FILE" ]; then
