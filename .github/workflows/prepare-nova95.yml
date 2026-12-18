@@ -104,7 +104,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: fw-nova95-crownlte.tar.zst
-          key: fw-nova95-crownlte-zst-v1
+          key: fw-nova95-crownlte-zst-v2
 
       - name: Membongkar cache firmware
         if: steps.cache-fw.outputs.cache-hit == 'true'
