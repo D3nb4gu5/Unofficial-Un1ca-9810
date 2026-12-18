@@ -2,7 +2,7 @@
 # Copyright (c) 2023 Salvo Giangreco
 # SPDX-License-Identifier: GPL-3.0-or-later
 
-set -e
+# set -e
 
 #[
 source "$SRC_DIR/scripts/utils/module_utils.sh" || exit 1
@@ -73,7 +73,7 @@ APPLY_MODULE()
     READ_AND_APPLY_PROPS "$MODPATH"
 
     if [ -f "$MODPATH/customize.sh" ]; then
-        . "$MODPATH/customize.sh"
+        ( . "$MODPATH/customize.sh" )
     fi
 
     if [ -d "$MODPATH/smali" ]; then
