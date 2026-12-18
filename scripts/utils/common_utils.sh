@@ -258,10 +258,14 @@ ADD_TO_WORK_DIR()
         if [ -e "$SOURCE_FILE.00" ]; then
             LOG "- Adding $(sed -e "s|$WORK_DIR||" -e "s|/\.||" <<< "$TARGET_FILE") from ${SOURCE//$SRC_DIR\//}"
             mkdir -p "$(dirname "$TARGET_FILE")"
-            EVAL "cat \"$SOURCE_FILE.\"[0-9][0-9] > \"$TARGET_FILE\"" || exit 1
-        else
-            LOGE "File not found: ${SOURCE_FILE//$SRC_DIR\//}"
-            return 1
+    elif [ "$1" == "$TARGET_FIRMWARE" ]; then
+        LOGW "Skipping missing target file: ${SOURCE_FILE//$SRC_DIR\//}"
+        return 0
+    else
+        LOGE "File not found: ${SOURCE_FILE//$SRC_DIR\//}"
+        return 1
+    fi
+
         fi
     else
         LOG "- Adding $(sed -e "s|$WORK_DIR||" -e "s|/\.||" <<< "$TARGET_FILE") from ${SOURCE//$SRC_DIR\//}"
