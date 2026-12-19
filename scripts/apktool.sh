@@ -33,7 +33,8 @@ BUILD()
 
     # Build APK with --shorten-resource-paths (https://developer.android.com/tools/aapt2#optimize_options)
     find out/target -name "*.xml" -path "*/res/values*/*" -exec python3 -c 'import sys,xml.etree.ElementTree as ET; p=sys.argv[1]; t=ET.parse(p); r=t.getroot(); s=set(); [r.remove(c) for c in list(r) if "name" in c.attrib and ((c.tag,c.attrib["name"]) in s or s.add((c.tag,c.attrib["name"])))]; t.write(p,encoding="utf-8",xml_declaration=True)' {} +
-    find out/target -path "*/res/*" -name "*.xml" -exec sed -i 's/@android:/@*android:/g; s/?android:/?*android:/g' {} +
+    find out/target -path "*/res/*" -name "*.xml" -exec sed -i 's/@android:/@*android:/g; s/?android:/?*android:/g; s/name="android:/name="*android:/g' {} +
+
     EVAL "_JAVA_OPTIONS=\"-Xmx${HEAP_SIZE}m\" apktool b -j \"$THREAD_COUNT\" -p \"$FRAMEWORK_DIR\" \"$OUTPUT_PATH\"" || exit 1
 
     FILE_NAME="$(basename "$INPUT_FILE")"
