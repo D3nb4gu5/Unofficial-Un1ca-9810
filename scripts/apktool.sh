@@ -33,9 +33,9 @@ BUILD()
 
     # Build APK with --shorten-resource-paths (https://developer.android.com/tools/aapt2#optimize_options)
     find "$OUTPUT_PATH/res" -name "strings.xml" -exec python3 -c 'import sys,xml.etree.ElementTree as ET; p=sys.argv[1]; t=ET.parse(p); r=t.getroot(); s=set(); [r.remove(c) for c in list(r) if c.tag=="string" and (c.attrib.get("name") in s or s.add(c.attrib.get("name")))]; t.write(p,encoding="utf-8",xml_declaration=True)' {} +
-    EVAL "apktool -Xmx${HEAP_SIZE}m b -j \"$THREAD_COUNT\" -p \"$FRAMEWORK_DIR\" \"$OUTPUT_PATH\"" || exit 1
 
-    local FILE_NAME
+    EVAL "_JAVA_OPTIONS=\"-Xmx${HEAP_SIZE}m\" apktool b -j \"$THREAD_COUNT\" -p \"$FRAMEWORK_DIR\" \"$OUTPUT_PATH\"" || exit 1
+
     FILE_NAME="$(basename "$INPUT_FILE")"
 
     if [[ "$INPUT_FILE" == *".apk" ]]; then
@@ -92,7 +92,9 @@ DECODE()
     # - Disabled debug info
     # - Use .locals directive instead of the .registers one
     # - Use a sequential numbering scheme for labels
-    EVAL "apktool -JXmx${HEAP_SIZE}m d --no-debug-info -j \"$THREAD_COUNT\" -o \"$OUTPUT_PATH\" -p \"$FRAMEWORK_DIR\" -t \"$FRAMEWORK_TAG\" \"$INPUT_FILE\"" || exit 1
+    EVAL "_JAVA_OPTIONS=\"-Xmx${HEAP_SIZE}m\" apktool d -j \"$THREAD_COUNT\" -p \"$FRAMEWORK_DIR\" -o \"$OUTPUT_PATH\" -f \"$INPUT_FILE\"" || exit 1
+
+
 }
 
 PREPARE_SCRIPT()
