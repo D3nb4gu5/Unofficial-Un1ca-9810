@@ -7,7 +7,7 @@ permissions:
 
 jobs:
   build-nova95:
-    name: Build crownlte One UI 9.5
+    name: Membangun Galaxy OS untuk Crownlte
     runs-on: ubuntu-24.04
 
     steps:
@@ -207,8 +207,8 @@ jobs:
          export ALLOW_NO_PROFMAN=true
          find unica platform target -name "customize.sh" -exec sed -i '1i set -x' {} + || true
          
-         bash -x ./scripts/make_rom.sh --build-rom-zip
-
+          set -o pipefail
+          ./scripts/make_rom.sh --build-rom-zip 2>&1 | tee /tmp/build.log | grep -E "^-|Building |Signing |Zipaligning |Creating |Packing |error:|Error:|FAILED|fatal|Exception" || { echo "=== 40 BARIS TERAKHIR SEBELUM GAGAL ==="; tail -n 40 /tmp/build.log; exit 1; }
 
 
       - name: Mengunggah ROM ke server Github,silahkan ngopi dulu...☕️
