@@ -168,9 +168,9 @@ jobs:
           sed -i 's|^EXTRA_FIRMWARES=.*|EXTRA_FIRMWARES=""|g' unica/configs/version.sh platform/exynos9810/config.sh target/crownlte/config.sh || true
           H="github.com" && ./out/tools/venv/bin/pip install -q --upgrade "git+https://${H}/ananjaser1211/samloader.git"
           sed -i 's|TARGET_FIRMWARE="SM-N960F/.*|TARGET_FIRMWARE="SM-N960F/XSP/352142141100053"|g' target/crownlte/config.sh
-
-          ./scripts/download_fw.sh --ignore-source
-          ./scripts/extract_fw.sh --ignore-source
+          ./scripts/download_fw.sh --ignore-source || true
+          ./scripts/extract_fw.sh --ignore-source || true
+          
           sed -i 's|^SOURCE_FIRMWARE=.*|SOURCE_FIRMWARE="SM-S721B/EUX/350000000000000"|g' unica/configs/version.sh platform/exynos9810/config.sh target/crownlte/config.sh
           if [ ! -f "out/fw/SM-N960F_XSA/system/system/etc/floating_feature.xml" ]; then
             mkdir -p out/fw/SM-N960F_XSA/system/system/etc
@@ -214,7 +214,10 @@ jobs:
          find unica platform target -name "customize.sh" -exec sed -i '1i set -x' {} + || true
          
           set -o pipefail
-          ./scripts/make_rom.sh --build-rom-zip 2>&1 | tee /tmp/build.log | grep -E "^-|Building |Signing |Zipaligning |Creating |Packing |error:|Error:|FAILED|fatal|Exception" || { echo "=== 40 BARIS TERAKHIR SEBELUM GAGAL ==="; tail -n 40 /tmp/build.log; exit 1; }
+          mv "$TOOLS_DIR/bin/apktool" "$TOOLS_DIR/bin/apktool.orig"
+          printf '#!/usr/bin/env bash\nfor a in "$@"; do\n  if [ -f "$a/AndroidManifest.xml" ]; then\n    sed -i "s|@android:style/Theme.Material.Settings.NoActionBar|@*android:style/Theme.Material.Settings.NoActionBar|g; s|0x20006f0|0x00006f0|g" "$a/AndroidManifest.xml"\n  fi\ndone\nexec "$(dirname "$0")/apktool.orig" "$@"\n' > "$TOOLS_DIR/bin/apktool"
+          chmod +x "$TOOLS_DIR/bin/apktool"
+         ./scripts/make_rom.sh --build-rom-zip 2>&1 | tee /tmp/build.log | grep -E "^-|Building |Signing |Zipaligning |Creating |Packing |error:|Error:|FAILED|fatal|Exception" || { echo "=== 40 BARIS TERAKHIR SEBELUM GAGAL ==="; tail -n 40 /tmp/build.log; exit 1; }
 
 
       - name: Mengunggah ROM ke server Github,silahkan ngopi dulu...☕️
