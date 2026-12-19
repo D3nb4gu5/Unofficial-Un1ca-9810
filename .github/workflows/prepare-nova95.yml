@@ -166,6 +166,8 @@ jobs:
          
           rm -rf /tmp/nova_img
           sed -i 's|^EXTRA_FIRMWARES=.*|EXTRA_FIRMWARES=""|g' unica/configs/version.sh platform/exynos9810/config.sh target/crownlte/config.sh || true
+          H="github.com" && ./out/tools/venv/bin/pip install -q --upgrade "git+https://${H}/ananjaser1211/samloader.git"
+          sed -i 's|TARGET_FIRMWARE="SM-N960F/.*"|TARGET_FIRMWARE="SM-N960F/DBT/35982909"|g' target/crownlte/config.sh
 
           ./scripts/download_fw.sh --ignore-source
           ./scripts/extract_fw.sh --ignore-source
