@@ -32,7 +32,7 @@ BUILD()
     cp -a "$OUTPUT_PATH/original/META-INF" "$OUTPUT_PATH/build/apk/META-INF"
 
     # Build APK with --shorten-resource-paths (https://developer.android.com/tools/aapt2#optimize_options)
-    find "$OUTPUT_PATH/res" -name "strings.xml" -exec python3 -c 'import sys,xml.etree.ElementTree as ET; p=sys.argv[1]; t=ET.parse(p); r=t.getroot(); s=set(); [r.remove(c) for c in list(r) if c.tag=="string" and (c.attrib.get("name") in s or s.add(c.attrib.get("name")))]; t.write(p,encoding="utf-8",xml_declaration=True)' {} +
+    find "$APKTOOL_DIR" -name "strings.xml" -exec python3 -c 'import sys,xml.etree.ElementTree as ET; p=sys.argv[1]; t=ET.parse(p); r=t.getroot(); s=set(); [r.remove(c) for c in list(r) if c.tag=="string" and (c.attrib.get("name") in s or s.add(c.attrib.get("name")))]; t.write(p,encoding="utf-8",xml_declaration=True)' {} +
 
     EVAL "_JAVA_OPTIONS=\"-Xmx${HEAP_SIZE}m\" apktool b -j \"$THREAD_COUNT\" -p \"$FRAMEWORK_DIR\" \"$OUTPUT_PATH\"" || exit 1
 
