@@ -179,8 +179,8 @@ jobs:
 
       - name: Melewati tambalan yang tidak didukung Android 9.0 di Galaxy OS
         run: |
-          find platform/exynos9810 target/crownlte unica/patches -type f \( -name "*.sh" -o -name "*.patch" \) -exec grep -l "Chromium Sandbox Fix" {} + | xargs -r rm -f
-          find platform/exynos9810 target/crownlte unica/patches -type d -iname "*Chromium Sandbox Fix*" -exec rm -rf {} +
+          find platform/exynos9810 target/crownlte unica/patches -type f \( -name "*.sh" -o -name "*.patch" \) -exec grep -l "Chromium Sandbox Fix" {} + | xargs -r rm -f || true
+          find platform/exynos9810 target/crownlte unica/patches -type d -iname "*Chromium Sandbox Fix*" -exec rm -rf {} + || true
           sed -i 's/ABORT "UsbHostRestrictor/LOGW "UsbHostRestrictor/g' unica/patches/legacy/customize.sh || true
           rm -rf platform/exynos9810/patches/chromium_sandbox platform/exynos9810/patches/csc platform/exynos9810/patches/vendor_runtime32
           rm -rf platform/exynos9810/patches/*face*
