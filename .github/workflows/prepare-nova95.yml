@@ -96,15 +96,16 @@ jobs:
           sed -i 's/SIGNAPK=false/SIGNAPK=true/g' external/make.sh
 
           fi
-          
           ./scripts/build_dependencies.sh
+
           
       - name: Memulihkan firmware yang telah diekstrak dari cache
         id: cache-fw
-        uses: actions/cache@v4
+        uses: actions/cache/restore@v4
         with:
           path: fw-nova95-crownlte.tar.zst
           key: fw-nova95-crownlte-zst-v2
+
 
       - name: Membongkar cache firmware
         if: steps.cache-fw.outputs.cache-hit == 'true'
@@ -169,9 +170,9 @@ jobs:
           ./scripts/download_fw.sh --ignore-source
           ./scripts/extract_fw.sh --ignore-source
           sed -i 's|^SOURCE_FIRMWARE=.*|SOURCE_FIRMWARE="SM-S721B/EUX/350000000000000"|g' unica/configs/version.sh platform/exynos9810/config.sh target/crownlte/config.sh
-          if [ ! -f "out/fw/SM-N960F_XID/system/system/etc/floating_feature.xml" ]; then
-            mkdir -p out/fw/SM-N960F_XID/system/system/etc
-            cp out/fw/SM-S721B_EUX/system/system/etc/floating_feature.xml out/fw/SM-N960F_XID/system/system/etc/floating_feature.xml
+          if [ ! -f "out/fw/SM-N960F_DBT/system/system/etc/floating_feature.xml" ]; then
+            mkdir -p out/fw/SM-N960F_DBT/system/system/etc
+            cp out/fw/SM-S721B_EUX/system/system/etc/floating_feature.xml out/fw/SM-N960F_DBT/system/system/etc/floating_feature.xml
           fi
 
       - name: Melewati tambalan yang tidak didukung Android 9.0 di Galaxy OS
@@ -185,12 +186,15 @@ jobs:
           find target/crownlte/patches unica/patches -type f -name "customize.sh" -exec sed -i 's/ABORT "/LOGW "/g' {} + || true
           sed -i 's/ABORT/LOGW/g' unica/patches/__floating_feature/customize.sh || true
           sed -i 's/ABORT "32-bit runtime staging failed"/LOGW "32-bit runtime staging warning"/g; s/SET_METADATA "vendor/LOGW "skip vendor/g' unica/patches/vndk/customize.sh || true
-            
+          [ "${{ steps.cache-fw.outputs.cache-hit }}" != "true" ] && tar --zstd -cf fw-nova95-crownlte.tar.zst -C out fw
 
-      - name: Menyimpan cache firmware lengkap (Selalu)
+          
+      - name: Menyimpan cache firmware lengkap segera
         if: steps.cache-fw.outputs.cache-hit != 'true'
-        run: |
-          [ -d out/fw ] && tar -I "zstd -1 -T0" -cf fw-nova95-crownlte.tar.zst -C out fw || true
+        uses: actions/cache/save@v4
+        with:
+          path: fw-nova95-crownlte.tar.zst
+          key: fw-nova95-crownlte-zst-v2
 
       - name: Sedang membangun ROM,bersabarlah...⏳️
         run: |
@@ -201,7 +205,7 @@ jobs:
           printf '#!/bin/bash\nexit 0\n' > scripts/extract_fw.sh
 
          # Perbaiki tag XML self-closing pada floating_feature.xml dan ubah ABORT menjadi LOGW
-         sed -i -E 's|<([A-Z0-9_]+) />|<\1></\1>|g' out/fw/SM-S721B_EUX/system/system/etc/floating_feature.xml out/fw/SM-N960F_XID/system/system/etc/floating_feature.xml || true
+         sed -i -E 's|<([A-Z0-9_]+) />|<\1></\1>|g' out/fw/SM-S721B_EUX/system/system/etc/floating_feature.xml out/fw/SM-N960F_DBT/system/system/etc/floating_feature.xml || true
          find unica/patches unica/mods -type f -name "customize.sh" -exec sed -i 's/ABORT/LOGW/g' {} + || true
 
          export ALLOW_NO_PROFMAN=true
